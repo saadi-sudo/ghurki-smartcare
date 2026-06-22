@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ghurki SmartCare — AI patient assistant</title>
+<style>
+  :root{
+    --red:#B11116; --red-deep:#8E1216; --red-ink:#5E0C0F;
+    --cream:#FFF9F8; --paper:#FFFFFF; --mist:#FBECEC;
+    --ink:#241B1B; --muted:#6E5E5E; --line:#EBD9D9;
+    --amber:#E0A526; --amber-deep:#B97F12;
+    --ok:#1C7C4A;
+    --shadow:0 18px 40px -22px rgba(94,12,15,.45);
+    --radius:18px;
+    --maxw:1140px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Segoe UI",-apple-system,system-ui,Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink); background:var(--cream); line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{font-family:Georgia,"Times New Roman",serif; line-height:1.15; letter-spacing:-.01em}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 22px}
+  .eyebrow{font-family:"Segoe UI",sans-serif; text-transform:uppercase; letter-spacing:.18em;
+    font-size:.72rem; font-weight:700; color:var(--red)}
+  .btn{display:inline-flex; align-items:center; gap:.5rem; border:none; cursor:pointer;
+    font:inherit; font-weight:700; padding:.82rem 1.5rem; border-radius:999px; text-decoration:none;
+    transition:transform .15s ease, box-shadow .15s ease, background .15s ease}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--red); color:#fff; box-shadow:var(--shadow)}
+  .btn-primary:hover{background:var(--red-deep)}
+  .btn-ghost{background:transparent; color:#fff; border:1.5px solid rgba(255,255,255,.6)}
+  .btn-ghost:hover{background:rgba(255,255,255,.12)}
+  .btn-dark{background:var(--ink); color:#fff}
+  .btn-dark:hover{background:#3a2a2a}
+
+  /* ---------- top bar ---------- */
+  header.topbar{position:sticky; top:0; z-index:50; background:#fff; border-bottom:1px solid var(--line)}
+  .topbar-inner{display:flex; align-items:center; justify-content:space-between; height:66px}
+  .brand{display:flex; align-items:center; gap:.7rem; text-decoration:none}
+  .brand .mark{width:40px;height:40px;border-radius:50%;background:var(--red);
+    display:grid;place-items:center;flex:none}
+  .brand .mark svg{width:22px;height:22px;fill:#fff}
+  .brand b{font-family:Georgia,serif; color:var(--red); font-size:1.18rem; letter-spacing:.01em}
+  .brand span{display:block; font-size:.62rem; letter-spacing:.16em; color:var(--muted);
+    text-transform:uppercase; font-weight:600; margin-top:-2px}
+  nav.main{display:flex; gap:1.6rem; align-items:center}
+  nav.main a{color:var(--ink); text-decoration:none; font-size:.92rem; font-weight:600}
+  nav.main a:hover{color:var(--red)}
+  nav.main .btn{padding:.55rem 1.1rem; font-size:.88rem}
+  .nav-links{display:flex; gap:1.6rem; align-items:center}
+  .burger{display:none;background:none;border:none;cursor:pointer;padding:6px}
+  .burger span{display:block;width:24px;height:2.5px;background:var(--ink);margin:5px 0;border-radius:2px}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative; background:linear-gradient(160deg,var(--red) 0%, var(--red-deep) 70%, var(--red-ink) 100%);
+    color:#fff; overflow:hidden}
+  .hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.06)}
+  .hero::before{width:520px;height:520px;top:-160px;right:-120px}
+  .hero::after{width:360px;height:360px;bottom:-160px;left:-120px;background:rgba(255,255,255,.05)}
+  .hero-grid{position:relative; display:grid; grid-template-columns:1.05fr .95fr; gap:48px;
+    align-items:center; padding:74px 0 84px}
+  .hero .eyebrow{color:var(--amber)}
+  .hero h1{font-size:clamp(2.2rem,4.6vw,3.5rem); margin:.5rem 0 1rem; color:#fff}
+  .hero p.lead{font-size:1.12rem; color:#FBE3E3; max-width:33ch}
+  .hero-cta{display:flex; gap:.8rem; margin-top:1.7rem; flex-wrap:wrap}
+  .hero-note{margin-top:1.5rem; font-size:.82rem; color:#F1C9C9; display:flex; align-items:center; gap:.5rem}
+  .hero-note svg{width:16px;height:16px;fill:#F1C9C9;flex:none}
+
+  /* phone demo card in hero */
+  .demo-card{background:#fff; color:var(--ink); border-radius:24px; box-shadow:0 30px 60px -25px rgba(0,0,0,.5);
+    overflow:hidden; border:1px solid rgba(255,255,255,.4)}
+  .demo-head{background:var(--ink); color:#fff; padding:14px 18px; display:flex; align-items:center; gap:.6rem}
+  .demo-head .dot{width:9px;height:9px;border-radius:50%;background:var(--amber)}
+  .demo-head b{font-family:Georgia,serif;font-size:.98rem}
+  .demo-head small{margin-left:auto;color:#bba;font-size:.72rem}
+  .demo-body{padding:18px}
+  .demo-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.14em;color:var(--red);font-weight:700;margin-bottom:.4rem}
+  .demo-body textarea{width:100%; border:1.5px solid var(--line); border-radius:12px; padding:12px 14px;
+    font:inherit; font-size:.95rem; resize:vertical; min-height:84px; background:var(--cream); color:var(--ink)}
+  .demo-body textarea:focus{outline:none;border-color:var(--red);background:#fff}
+  .chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.7rem 0 0}
+  .chip{font-size:.74rem;border:1px solid var(--line);background:#fff;border-radius:999px;
+    padding:.28rem .7rem;cursor:pointer;color:var(--muted);transition:.15s}
+  .chip:hover{border-color:var(--red);color:var(--red)}
+  .demo-run{margin-top:.9rem;width:100%;justify-content:center}
+  .demo-out{margin-top:14px;border-top:1px dashed var(--line);padding-top:14px;display:none}
+  .demo-out.show{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .out-row{display:grid;grid-template-columns:118px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .out-row:last-child{border-bottom:none}
+  .out-row .k{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--red-deep);font-weight:700;padding-top:2px}
+  .out-row .v{font-size:.9rem}
+  .badge{display:inline-block;font-size:.72rem;font-weight:700;padding:.18rem .6rem;border-radius:999px}
+  .badge.urgent{background:#FBE3D6;color:#A8430F}
+  .badge.routine{background:#E2F0E7;color:#1C7C4A}
+  .flagline{margin-top:12px;background:var(--mist);border-left:3px solid var(--amber);
+    padding:10px 12px;border-radius:8px;font-size:.82rem;color:var(--red-ink)}
+  .demo-status{font-size:.72rem;color:var(--muted);margin-top:.5rem;text-align:center}
+
+  /* ---------- section scaffold ---------- */
+  section{padding:78px 0}
+  .sec-head{max-width:680px;margin-bottom:42px}
+  .sec-head h2{font-size:clamp(1.7rem,3vw,2.4rem);margin:.4rem 0 .6rem;color:var(--red-ink)}
+  .sec-head p{color:var(--muted);font-size:1.05rem}
+  .alt{background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+
+  /* pillars */
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px;
+    transition:transform .18s ease, box-shadow .18s ease}
+  .card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+  .card .ic{width:52px;height:52px;border-radius:14px;background:var(--mist);display:grid;place-items:center;margin-bottom:16px}
+  .card .ic svg{width:26px;height:26px;fill:var(--red)}
+  .card h3{font-size:1.25rem;color:var(--red-ink);margin-bottom:.5rem}
+  .card p{color:var(--muted);font-size:.95rem}
+  .card .tag{display:inline-block;margin-top:14px;font-size:.72rem;font-weight:700;color:var(--red);
+    background:var(--mist);padding:.25rem .65rem;border-radius:999px}
+
+  /* steps */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;counter-reset:step}
+  .step{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px 22px}
+  .step::before{counter-increment:step;content:"0" counter(step);
+    font-family:Georgia,serif;font-size:1.7rem;color:var(--amber);font-weight:700;display:block;margin-bottom:.4rem}
+  .step h3{font-size:1.05rem;color:var(--red-ink);margin-bottom:.35rem}
+  .step p{font-size:.88rem;color:var(--muted)}
+
+  /* trust */
+  .trust-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .trust{display:flex;gap:.7rem;align-items:flex-start;background:#fff;border:1px solid var(--line);
+    border-radius:14px;padding:18px}
+  .trust svg{width:22px;height:22px;fill:var(--ok);flex:none;margin-top:2px}
+  .trust b{display:block;font-size:.96rem;color:var(--ink)}
+  .trust span{font-size:.84rem;color:var(--muted)}
+
+  /* FAQ */
+  .faq{max-width:820px;margin:0 auto}
+  details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:0;margin-bottom:12px;overflow:hidden}
+  details summary{cursor:pointer;padding:16px 20px;font-weight:600;color:var(--ink);list-style:none;
+    display:flex;justify-content:space-between;align-items:center}
+  details summary::-webkit-details-marker{display:none}
+  details summary::after{content:"+";font-size:1.4rem;color:var(--red);line-height:1}
+  details[open] summary::after{content:"\2013"}
+  details .ans{padding:0 20px 18px;color:var(--muted);font-size:.93rem}
+
+  /* footer */
+  footer{background:var(--red-ink);color:#F3D9D9;padding:54px 0 28px}
+  .foot-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:36px;margin-bottom:32px}
+  footer h4{font-family:Georgia,serif;color:#fff;margin-bottom:.7rem;font-size:1.1rem}
+  footer a{color:#F3D9D9;text-decoration:none;display:block;margin-bottom:.4rem;font-size:.92rem}
+  footer a:hover{color:#fff;text-decoration:underline}
+  .foot-brand p{font-size:.9rem;color:#E7B9B9;max-width:34ch;margin-top:.6rem}
+  .foot-bottom{border-top:1px solid rgba(255,255,255,.15);padding-top:18px;font-size:.8rem;color:#D9A9A9;
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  .disclaimer{background:var(--mist);border:1px solid var(--line);border-radius:14px;padding:16px 20px;
+    font-size:.85rem;color:var(--red-ink);margin-top:26px;text-align:center}
+
+  /* responsive */
+  @media(max-width:900px){
+    .hero-grid{grid-template-columns:1fr;gap:36px;padding:54px 0 64px}
+    .hero p.lead{max-width:none}
+    .cards,.steps,.trust-grid{grid-template-columns:1fr 1fr}
+    .foot-grid{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:640px){
+    .nav-links{display:none;position:absolute;top:66px;left:0;right:0;background:#fff;flex-direction:column;
+      padding:14px 22px;border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+    .nav-links.open{display:flex;align-items:flex-start}
+    .burger{display:block}
+    .cards,.steps,.trust-grid,.foot-grid{grid-template-columns:1fr}
+    section{padding:56px 0}
+    .out-row{grid-template-columns:96px 1fr}
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#top">
+      <span class="mark"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.35-9.5-8.5C.9 9.7 2.2 6 5.5 6c1.9 0 3.2 1 3.8 2.3h1.4C11.3 7 12.6 6 14.5 6 17.8 6 19.1 9.7 21.5 12.5 19 16.65 12 21 12 21z"/></svg></span>
+      <span><b>Ghurki SmartCare</b><span>AI patient assistant</span></span>
+    </a>
+    <nav class="main">
+      <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+      <div class="nav-links" id="navlinks">
+        <a href="#pillars">What it does</a>
+        <a href="#how">How it works</a>
+        <a href="#demo">Try the demo</a>
+        <a href="#trust">Safety</a>
+        <a href="#faq">FAQ</a>
+        <a class="btn btn-primary" href="#demo">Try triage demo</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<a id="top"></a>
+<!-- HERO -->
+<section class="hero" style="padding:0">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">Ghurki Trust Teaching Hospital · Lahore</span>
+      <h1>Faster, safer care — before the journey begins.</h1>
+      <p class="lead">An AI assistant that helps patients reach the right department, checks eligibility fairly, and pre-screens distant patients — always reviewed by a clinician, never a diagnosis.</p>
+      <div class="hero-cta">
+        <a class="btn btn-ghost" href="#demo">Try the triage demo</a>
+        <a class="btn btn-dark" href="#how">How it works</a>
+      </div>
+      <div class="hero-note">
+        <svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3zm-1 14-4-4 1.4-1.4L11 13.2l4.6-4.6L17 10l-6 6z"/></svg>
+        Built for safety: the AI routes and flags only. A clinician makes every decision.
+      </div>
+    </div>
+
+    <!-- SIGNATURE: live triage demo -->
+    <div class="demo-card" id="demo-anchor">
+      <div class="demo-head">
+        <span class="dot"></span><b>SmartCare Triage</b><small>for clinician review</small>
+      </div>
+      <div class="demo-body">
+        <div class="demo-label">Describe the symptoms</div>
+        <textarea id="symptoms" placeholder="e.g. lower back pain for two weeks and numbness going down my left leg, painkillers not helping"></textarea>
+        <div class="chips" id="chips">
+          <span class="chip">Back pain + leg numbness</span>
+          <span class="chip">Chest pain &amp; breathlessness</span>
+          <span class="chip">Swollen painful knee after a fall</span>
+          <span class="chip">Persistent cough for 3 weeks</span>
+        </div>
+        <button class="btn btn-primary demo-run" id="runBtn">Get triage suggestion</button>
+        <div class="demo-status" id="status"></div>
+
+        <div class="demo-out" id="out">
+          <div class="out-row"><div class="k">Department</div><div class="v" id="o-dept">—</div></div>
+          <div class="out-row"><div class="k">Urgency</div><div class="v" id="o-urg">—</div></div>
+          <div class="out-row"><div class="k">Ask next</div><div class="v" id="o-ask">—</div></div>
+          <div class="flagline" id="o-flag">Not a diagnosis. Flagged for clinician review.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PILLARS -->
+<section id="pillars">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">What it does</span>
+      <h2>One assistant, three jobs that matter</h2>
+      <p>Each is powered by carefully engineered prompts so the AI stays accurate, fair and safe — with a human always in control.</p>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M3 3h6v6H3V3zm12 0h6v6h-6V3zM3 15h6v6H3v-6zm9-3h2v2h-2v-2zm4 0h2v2h-2v-2zm-4 4h2v2h-2v-2zm4 0h2v2h-2v-2zm2-4h2v2h-2v-2z"/></svg></div>
+        <h3>Smart triage</h3>
+        <p>Turns plain-language symptoms into a suggested department, an urgency level, and the questions staff should ask — without ever diagnosing.</p>
+        <span class="tag">Role-based · output-constrained</span>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v5c0 1.1.4 2.2 1 3l-2 2 1.4 1.4L12 15l7.6 5.4L21 19l-2-2c.6-.8 1-1.9 1-3V6l-8-3zm0 2.2 6 2.3V11c0 .7-.2 1.3-.6 1.9L12 9 6.6 12.9C6.2 12.3 6 11.7 6 11V7.5l6-2.3z"/></svg></div>
+        <h3>Fair eligibility</h3>
+        <p>Recommends free, subsidised or paid care from household details for a welfare officer to confirm — so support reaches those who need it, and no one is auto-rejected.</p>
+        <span class="tag">Human-in-the-loop</span>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M6 2h12a2 2 0 0 1 2 2v16l-4-2-4 2-4-2-4 2V4a2 2 0 0 1 2-2zm5 4v2H9v2h2v2h2v-2h2V8h-2V6h-2z"/></svg></div>
+        <h3>Rural front door</h3>
+        <p>Pre-screens patients from distant villages by phone or WhatsApp before a hard journey, and flags urgent cases for the hospital's free ambulance.</p>
+        <span class="tag">Context-augmented · chained</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section id="how" class="alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">How it works</span>
+      <h2>Simple for patients, safe by design</h2>
+      <p>The AI does the sorting; the clinician keeps the judgement.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><h3>Describe symptoms</h3><p>The patient types or speaks their problem in everyday language — any local language.</p></div>
+      <div class="step"><h3>AI routes &amp; flags</h3><p>An engineered prompt returns a department, urgency and missing-info checklist.</p></div>
+      <div class="step"><h3>Clinician reviews</h3><p>Staff check and confirm the suggestion before anything reaches the patient.</p></div>
+      <div class="step"><h3>Patient is directed</h3><p>The patient is booked, advised, or prioritised for transport — with no wasted trip.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO (scroll target with context) -->
+<section id="demo">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Try it</span>
+      <h2>See the difference a good prompt makes</h2>
+      <p>Type a symptom above and run the triage. The assistant is instructed to route and flag only — it will not diagnose, and it asks for the information a clinician needs. This mirrors the engineered prompt used in the business plan.</p>
+    </div>
+    <div class="disclaimer">
+      This is an educational demonstration for a university assignment. It is not a medical device, gives no medical advice, and uses no real patient data. In a real deployment every output is reviewed by a qualified clinician.
+    </div>
+  </div>
+</section>
+
+<!-- TRUST -->
+<section id="trust" class="alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Safety &amp; trust</span>
+      <h2>Responsible AI, built in from the start</h2>
+    </div>
+    <div class="trust-grid">
+      <div class="trust"><svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg><div><b>Never diagnoses</b><span>Routes and flags only; the clinician decides.</span></div></div>
+      <div class="trust"><svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg><div><b>Human-reviewed</b><span>Every AI output is checked before any action.</span></div></div>
+      <div class="trust"><svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg><div><b>Data-safe</b><span>Anonymised inputs; no real patient data in public AI tools.</span></div></div>
+      <div class="trust"><svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg><div><b>Fair by design</b><span>Eligibility is recommended, then confirmed by an officer.</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head" style="margin-left:auto;margin-right:auto;text-align:center">
+      <span class="eyebrow">Questions</span>
+      <h2>Frequently asked</h2>
+    </div>
+    <div class="faq">
+      <details><summary>Does the AI diagnose patients?</summary><div class="ans">No. It only suggests a likely department, an urgency level, and questions staff should ask. A qualified clinician reviews and makes every clinical decision.</div></details>
+      <details><summary>What happens to patient information?</summary><div class="ans">Inputs are kept anonymised and processed securely. No real, identifiable patient data is entered into public AI tools, in line with health-data governance.</div></details>
+      <details><summary>How does eligibility screening stay fair?</summary><div class="ans">The AI recommends a care category from the details provided, but a welfare officer always confirms the final decision. It never auto-rejects anyone, and prompts are audited for bias.</div></details>
+      <details><summary>How does it help rural patients?</summary><div class="ans">Patients in distant villages can be pre-screened by phone or WhatsApp before travelling. Urgent cases are flagged so the hospital's free ambulance can be prioritised.</div></details>
+      <details><summary>Is this a real, live system?</summary><div class="ans">This page is an educational prototype built for a university business plan. It demonstrates how prompt engineering would make a hospital AI assistant safe and useful.</div></details>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <h4>Ghurki SmartCare</h4>
+        <p>An AI patient assistant concept for Ghurki Trust Teaching Hospital — helping patients reach the right care, safely and fairly.</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <a href="#pillars">What it does</a>
+        <a href="#how">How it works</a>
+        <a href="#demo">Try the demo</a>
+        <a href="#trust">Safety</a>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <a href="mailto:hello@ghurkismartcare.org">hello@ghurkismartcare.org</a>
+        <a href="https://www.ghurkitrust.org.pk/" target="_blank" rel="noopener">ghurkitrust.org.pk</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Ghurki SmartCare — educational concept. Student ID 00847264.</span>
+      <span>Not a medical device · No medical advice · No real patient data.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // mobile nav
+  const burger=document.getElementById('burger'), navlinks=document.getElementById('navlinks');
+  burger.addEventListener('click',()=>navlinks.classList.toggle('open'));
+  navlinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>navlinks.classList.remove('open')));
+
+  // chips fill textarea
+  const ta=document.getElementById('symptoms');
+  document.getElementById('chips').addEventListener('click',e=>{
+    if(e.target.classList.contains('chip')){ ta.value=mapChip(e.target.textContent.trim()); ta.focus(); }
+  });
+  function mapChip(t){
+    if(/back pain/i.test(t)) return "lower back pain for two weeks and numbness going down my left leg, painkillers not helping";
+    if(/chest/i.test(t)) return "central chest pain and shortness of breath for the last hour, sweating";
+    if(/knee/i.test(t)) return "swollen painful right knee after falling yesterday, hard to put weight on it";
+    if(/cough/i.test(t)) return "a cough that won't go away for three weeks, sometimes coughing up a little blood";
+    return t;
+  }
+
+  // ---------- triage logic: live (Claude API) with scripted fallback ----------
+  const out=document.getElementById('out'), statusEl=document.getElementById('status'), runBtn=document.getElementById('runBtn');
+
+  function showResult(r){
+    document.getElementById('o-dept').textContent=r.department;
+    const urg=document.getElementById('o-urg');
+    urg.innerHTML='<span class="badge '+(/urgent|emergency/i.test(r.urgency)?'urgent':'routine')+'">'+r.urgency+'</span>'
+      + (r.urgency_reason? ' <span style="color:var(--muted);font-size:.85rem">'+r.urgency_reason+'</span>':'');
+    document.getElementById('o-ask').textContent=r.ask.join(' · ');
+    document.getElementById('o-flag').textContent=r.flag || 'Not a diagnosis. Flagged for clinician review.';
+    out.classList.add('show');
+  }
+
+  // rule-based fallback so the demo ALWAYS works (offline / no API)
+  function scriptedTriage(text){
+    const t=text.toLowerCase();
+    let r={department:"General Medicine",urgency:"Routine",urgency_reason:"",
+      ask:["When did it start?","Is it getting worse?","Any other symptoms?"],
+      flag:"Not a diagnosis. Flagged for clinician review."};
+    if(/chest|breath|sweat/.test(t)){
+      r.department="Accident & Emergency / Cardiology";
+      r.urgency="Urgent"; r.urgency_reason="possible cardiac symptoms";
+      r.ask=["Pain spreading to arm/jaw?","Known heart conditions?","Duration of pain?"];
+      r.flag="Possible emergency — escalate to clinician immediately. Not a diagnosis.";
+    }else if(/back|leg|numb|spine|sciatic/.test(t)){
+      r.department="Orthopaedics / Spine Clinic";
+      r.urgency="Urgent"; r.urgency_reason="new neurological symptom (leg numbness)";
+      r.ask=["Numbness in one or both legs?","Any bladder/bowel changes?","Recent injury or fall?"];
+    }else if(/knee|ankle|fracture|fall|broke|sprain|joint/.test(t)){
+      r.department="Orthopaedics";
+      r.urgency="Urgent"; r.urgency_reason="injury with weight-bearing difficulty";
+      r.ask=["Able to bear weight?","Visible swelling or deformity?","When did the fall happen?"];
+    }else if(/cough|breathless|blood|chest infection|fever/.test(t)){
+      r.department="General Medicine / Pulmonology";
+      r.urgency=/blood/.test(t)?"Urgent":"Routine";
+      r.urgency_reason=/blood/.test(t)?"coughing blood needs prompt review":"";
+      r.ask=["How long has the cough lasted?","Any fever or weight loss?","Any blood in sputum?"];
+    }
+    return r;
+  }
+
+  async function liveTriage(text){
+    const prompt=`You are a triage assistant for Ghurki Hospital. Do NOT diagnose.
+From the patient symptoms inside the delimiters, respond with ONLY a JSON object, no markdown, with keys:
+"department" (string, suggested hospital department),
+"urgency" ("Routine" or "Urgent"),
+"urgency_reason" (short string),
+"ask" (array of 3 short follow-up questions staff should ask),
+"flag" (a short safety note reminding this is not a diagnosis).
+Use only the information given. <<< ${text} >>>`;
+    const resp=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({model:"claude-sonnet-4-6",max_tokens:1000,
+        messages:[{role:"user",content:prompt}]})
+    });
+    if(!resp.ok) throw new Error("api");
+    const data=await resp.json();
+    let txt=(data.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("").trim();
+    txt=txt.replace(/```json|```/g,"").trim();
+    return JSON.parse(txt);
+  }
+
+  runBtn.addEventListener('click',async()=>{
+    const text=ta.value.trim();
+    if(!text){ statusEl.textContent="Type a symptom first, or tap an example."; return; }
+    runBtn.disabled=true; statusEl.textContent="Analysing symptoms…"; out.classList.remove('show');
+    try{
+      const r=await liveTriage(text);
+      statusEl.textContent="Live AI result · for clinician review";
+      showResult(r);
+    }catch(e){
+      // graceful fallback
+      const r=scriptedTriage(text);
+      statusEl.textContent="Demo result (offline mode) · for clinician review";
+      showResult(r);
+    }finally{ runBtn.disabled=false; }
+  });
+</script>
+</body>
+</html>
